@@ -1,0 +1,837 @@
+{
+  "old": {
+    "version": "1.0",
+    "rooms": [
+      "arcade",
+      "yard",
+      "garden",
+      "pier",
+      "beacon"
+    ],
+    "flags": [
+      "punched",
+      "postcard"
+    ],
+    "start": {
+      "at": "arcade",
+      "has": []
+    },
+    "goal": "beacon",
+    "actions": [
+      {
+        "id": "gate",
+        "from": "arcade",
+        "to": "yard"
+      },
+      {
+        "id": "visit",
+        "from": "yard",
+        "to": "garden"
+      },
+      {
+        "id": "collect",
+        "from": "garden",
+        "to": "garden",
+        "block": [
+          "postcard"
+        ],
+        "add": [
+          "postcard"
+        ]
+      },
+      {
+        "id": "leave",
+        "from": "garden",
+        "to": "yard"
+      },
+      {
+        "id": "walk",
+        "from": "yard",
+        "to": "pier"
+      },
+      {
+        "id": "back",
+        "from": "pier",
+        "to": "yard"
+      },
+      {
+        "id": "punch",
+        "from": "pier",
+        "to": "pier",
+        "block": [
+          "punched"
+        ],
+        "add": [
+          "punched"
+        ]
+      },
+      {
+        "id": "sail",
+        "from": "pier",
+        "to": "beacon",
+        "need": [
+          "punched"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "version": "1.1",
+    "rooms": [
+      "arcade",
+      "yard",
+      "garden",
+      "pier",
+      "beacon"
+    ],
+    "flags": [
+      "punched",
+      "postcard"
+    ],
+    "start": {
+      "at": "arcade",
+      "has": []
+    },
+    "goal": "beacon",
+    "actions": [
+      {
+        "id": "gate",
+        "from": "arcade",
+        "to": "yard",
+        "need": [
+          "punched"
+        ]
+      },
+      {
+        "id": "visit",
+        "from": "yard",
+        "to": "garden"
+      },
+      {
+        "id": "collect",
+        "from": "garden",
+        "to": "garden",
+        "block": [
+          "postcard"
+        ],
+        "add": [
+          "postcard"
+        ]
+      },
+      {
+        "id": "leave",
+        "from": "garden",
+        "to": "yard"
+      },
+      {
+        "id": "walk",
+        "from": "yard",
+        "to": "pier"
+      },
+      {
+        "id": "back",
+        "from": "pier",
+        "to": "yard"
+      },
+      {
+        "id": "punch",
+        "from": "arcade",
+        "to": "arcade",
+        "block": [
+          "punched"
+        ],
+        "add": [
+          "punched"
+        ]
+      },
+      {
+        "id": "sail",
+        "from": "pier",
+        "to": "beacon",
+        "need": [
+          "punched"
+        ]
+      }
+    ]
+  },
+  "contract": {
+    "mutable": [
+      "punched"
+    ]
+  },
+  "pins": {
+    "old": {
+      "sha256": "ae0e133d746a424a3ec9b073a6be2121c7b21cdf7f584c1c33d93e3820a38425",
+      "stateRoot": "sha256-695aa59ad5107036a451dac14345ec01c3cc6168648940ac7b1a4e47036a9e87"
+    },
+    "new": {
+      "sha256": "8445c11749a59d83aa2570e69d01d998e41633cb72575dc42fef935a6a97ac26",
+      "stateRoot": "sha256-1509a702615f955dcc8b74e5f53b853cec70fabf74211c134ee2b35a635c7915"
+    }
+  },
+  "refs": {
+    "old": {
+      "route": {
+        "slice": {
+          "objectId": "sha256-e8d869a9d030c6281da1ee61beaa06679dc9f1b8717cf461fa64f7fe068770ff",
+          "start": 0,
+          "end": 1400
+        },
+        "query": "turnstile punch ferry",
+        "receiptId": "qr_25b7a0e75c9d4ceabe8dfcc1",
+        "bundleSha256": "sha256-8cb774f2a11f0e27111dfec6ff0108f1422e05c451a5f7d1aeb1a556c6978915"
+      },
+      "policy": {
+        "slice": {
+          "objectId": "sha256-446cee52e760176508565e1683e8e7950ed625844ecc4f8e286e24f897606bbf",
+          "start": 0,
+          "end": 1447
+        },
+        "query": "checkpoint migration contract",
+        "receiptId": "qr_b19dcfe2128340e0a4e06651",
+        "bundleSha256": "sha256-1083d7192690bfd6faef730908565f8d5890809534e06a8bf74b59e7b701ca70"
+      }
+    },
+    "new": {
+      "route": {
+        "slice": {
+          "objectId": "sha256-c3fb90970fa39ea63a062f954e0a7f51084ac1ef2d1f14453ab90a3f30ba8583",
+          "start": 0,
+          "end": 1437
+        },
+        "query": "turnstile punch ferry",
+        "receiptId": "qr_68e2c94616994d4c9897e506",
+        "bundleSha256": "sha256-1126f540c56757bd216d676103b0c2e23329f6a28d837e0d612b141d531a16fc"
+      },
+      "policy": {
+        "slice": {
+          "objectId": "sha256-446cee52e760176508565e1683e8e7950ed625844ecc4f8e286e24f897606bbf",
+          "start": 0,
+          "end": 1447
+        },
+        "query": "checkpoint migration contract",
+        "receiptId": "qr_760987a4bbfa42e8b7eff598",
+        "bundleSha256": "sha256-f943776d1db96106aaa009bbb1960f84fa01edb9fd572f243b01d6bb91e284ab"
+      }
+    }
+  },
+  "summary": {
+    "oldStates": 15,
+    "oldDeadEnds": 0,
+    "freshStates": 10,
+    "freshDeadEnds": 0,
+    "stranded": 6,
+    "uniqueRepairs": 6
+  },
+  "cases": [
+    {
+      "state": {
+        "at": "arcade",
+        "has": []
+      },
+      "prefix": [],
+      "oldFinish": [
+        "gate",
+        "walk",
+        "punch",
+        "sail"
+      ],
+      "newFinish": [
+        "punch",
+        "gate",
+        "walk",
+        "sail"
+      ],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "yard",
+        "has": []
+      },
+      "prefix": [
+        "gate"
+      ],
+      "oldFinish": [
+        "walk",
+        "punch",
+        "sail"
+      ],
+      "newFinish": null,
+      "status": "stranded",
+      "trap": [
+        {
+          "at": "yard",
+          "has": []
+        },
+        {
+          "at": "garden",
+          "has": []
+        },
+        {
+          "at": "pier",
+          "has": []
+        },
+        {
+          "at": "garden",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "yard",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "pier",
+          "has": [
+            "postcard"
+          ]
+        }
+      ],
+      "repair": {
+        "status": "proposed",
+        "state": {
+          "at": "yard",
+          "has": [
+            "punched"
+          ]
+        },
+        "changed": [
+          "punched"
+        ],
+        "natural": [
+          "punch",
+          "gate"
+        ],
+        "finish": [
+          "walk",
+          "sail"
+        ]
+      }
+    },
+    {
+      "state": {
+        "at": "garden",
+        "has": []
+      },
+      "prefix": [
+        "gate",
+        "visit"
+      ],
+      "oldFinish": [
+        "leave",
+        "walk",
+        "punch",
+        "sail"
+      ],
+      "newFinish": null,
+      "status": "stranded",
+      "trap": [
+        {
+          "at": "garden",
+          "has": []
+        },
+        {
+          "at": "garden",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "yard",
+          "has": []
+        },
+        {
+          "at": "yard",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "pier",
+          "has": []
+        },
+        {
+          "at": "pier",
+          "has": [
+            "postcard"
+          ]
+        }
+      ],
+      "repair": {
+        "status": "proposed",
+        "state": {
+          "at": "garden",
+          "has": [
+            "punched"
+          ]
+        },
+        "changed": [
+          "punched"
+        ],
+        "natural": [
+          "punch",
+          "gate",
+          "visit"
+        ],
+        "finish": [
+          "leave",
+          "walk",
+          "sail"
+        ]
+      }
+    },
+    {
+      "state": {
+        "at": "pier",
+        "has": []
+      },
+      "prefix": [
+        "gate",
+        "walk"
+      ],
+      "oldFinish": [
+        "punch",
+        "sail"
+      ],
+      "newFinish": null,
+      "status": "stranded",
+      "trap": [
+        {
+          "at": "pier",
+          "has": []
+        },
+        {
+          "at": "yard",
+          "has": []
+        },
+        {
+          "at": "garden",
+          "has": []
+        },
+        {
+          "at": "garden",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "yard",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "pier",
+          "has": [
+            "postcard"
+          ]
+        }
+      ],
+      "repair": {
+        "status": "proposed",
+        "state": {
+          "at": "pier",
+          "has": [
+            "punched"
+          ]
+        },
+        "changed": [
+          "punched"
+        ],
+        "natural": [
+          "punch",
+          "gate",
+          "walk"
+        ],
+        "finish": [
+          "sail"
+        ]
+      }
+    },
+    {
+      "state": {
+        "at": "garden",
+        "has": [
+          "postcard"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "visit",
+        "collect"
+      ],
+      "oldFinish": [
+        "leave",
+        "walk",
+        "punch",
+        "sail"
+      ],
+      "newFinish": null,
+      "status": "stranded",
+      "trap": [
+        {
+          "at": "garden",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "yard",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "pier",
+          "has": [
+            "postcard"
+          ]
+        }
+      ],
+      "repair": {
+        "status": "proposed",
+        "state": {
+          "at": "garden",
+          "has": [
+            "postcard",
+            "punched"
+          ]
+        },
+        "changed": [
+          "punched"
+        ],
+        "natural": [
+          "punch",
+          "gate",
+          "visit",
+          "collect"
+        ],
+        "finish": [
+          "leave",
+          "walk",
+          "sail"
+        ]
+      }
+    },
+    {
+      "state": {
+        "at": "pier",
+        "has": [
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "walk",
+        "punch"
+      ],
+      "oldFinish": [
+        "sail"
+      ],
+      "newFinish": [
+        "sail"
+      ],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "yard",
+        "has": [
+          "postcard"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "visit",
+        "collect",
+        "leave"
+      ],
+      "oldFinish": [
+        "walk",
+        "punch",
+        "sail"
+      ],
+      "newFinish": null,
+      "status": "stranded",
+      "trap": [
+        {
+          "at": "yard",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "garden",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "pier",
+          "has": [
+            "postcard"
+          ]
+        }
+      ],
+      "repair": {
+        "status": "proposed",
+        "state": {
+          "at": "yard",
+          "has": [
+            "postcard",
+            "punched"
+          ]
+        },
+        "changed": [
+          "punched"
+        ],
+        "natural": [
+          "punch",
+          "gate",
+          "visit",
+          "collect",
+          "leave"
+        ],
+        "finish": [
+          "walk",
+          "sail"
+        ]
+      }
+    },
+    {
+      "state": {
+        "at": "yard",
+        "has": [
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "walk",
+        "punch",
+        "back"
+      ],
+      "oldFinish": [
+        "walk",
+        "sail"
+      ],
+      "newFinish": [
+        "walk",
+        "sail"
+      ],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "beacon",
+        "has": [
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "walk",
+        "punch",
+        "sail"
+      ],
+      "oldFinish": [],
+      "newFinish": [],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "pier",
+        "has": [
+          "postcard"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "visit",
+        "collect",
+        "leave",
+        "walk"
+      ],
+      "oldFinish": [
+        "punch",
+        "sail"
+      ],
+      "newFinish": null,
+      "status": "stranded",
+      "trap": [
+        {
+          "at": "pier",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "yard",
+          "has": [
+            "postcard"
+          ]
+        },
+        {
+          "at": "garden",
+          "has": [
+            "postcard"
+          ]
+        }
+      ],
+      "repair": {
+        "status": "proposed",
+        "state": {
+          "at": "pier",
+          "has": [
+            "postcard",
+            "punched"
+          ]
+        },
+        "changed": [
+          "punched"
+        ],
+        "natural": [
+          "punch",
+          "gate",
+          "visit",
+          "collect",
+          "leave",
+          "walk"
+        ],
+        "finish": [
+          "sail"
+        ]
+      }
+    },
+    {
+      "state": {
+        "at": "garden",
+        "has": [
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "walk",
+        "punch",
+        "back",
+        "visit"
+      ],
+      "oldFinish": [
+        "leave",
+        "walk",
+        "sail"
+      ],
+      "newFinish": [
+        "leave",
+        "walk",
+        "sail"
+      ],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "pier",
+        "has": [
+          "postcard",
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "visit",
+        "collect",
+        "leave",
+        "walk",
+        "punch"
+      ],
+      "oldFinish": [
+        "sail"
+      ],
+      "newFinish": [
+        "sail"
+      ],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "garden",
+        "has": [
+          "postcard",
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "walk",
+        "punch",
+        "back",
+        "visit",
+        "collect"
+      ],
+      "oldFinish": [
+        "leave",
+        "walk",
+        "sail"
+      ],
+      "newFinish": [
+        "leave",
+        "walk",
+        "sail"
+      ],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "yard",
+        "has": [
+          "postcard",
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "visit",
+        "collect",
+        "leave",
+        "walk",
+        "punch",
+        "back"
+      ],
+      "oldFinish": [
+        "walk",
+        "sail"
+      ],
+      "newFinish": [
+        "walk",
+        "sail"
+      ],
+      "status": "ok"
+    },
+    {
+      "state": {
+        "at": "beacon",
+        "has": [
+          "postcard",
+          "punched"
+        ]
+      },
+      "prefix": [
+        "gate",
+        "visit",
+        "collect",
+        "leave",
+        "walk",
+        "punch",
+        "sail"
+      ],
+      "oldFinish": [],
+      "newFinish": [],
+      "status": "ok"
+    }
+  ]
+}

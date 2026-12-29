@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Last Transfer · A playable save audit</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand" aria-hidden="true"><svg viewBox="0 0 48 48" width="43" height="43"><rect width="48" height="48" rx="12" fill="#e95229"/><path d="M8 33h13l13-18h7M8 15h12m9 18h11" stroke="#fff9dd" fill="none" stroke-width="5"/><circle cx="11" cy="15" r="5" fill="#fff9dd"/><circle cx="37" cy="33" r="5" fill="#fff9dd"/></svg></div>
+  <h1>Last Transfer</h1>
+  <span class="topnote" data-i="subtitle"></span>
+  <div class="tools"><button type="button" id="evidence" data-i="evidence"></button><button type="button" id="lang">中文</button></div>
+</header>
+<section class="intro">
+  <div><p class="kicker" data-i="kicker"></p><h2 data-i="headline"></h2></div>
+  <p class="introcopy" data-i="intro"></p>
+</section>
+<section class="controlbar">
+  <div class="switch" role="group" aria-label="Build">
+    <button id="old" data-mode="old"><em>1.0</em> <span data-i="original"></span></button>
+    <button id="next" data-mode="next"><em>1.1</em> <span data-i="update"></span></button>
+    <button id="fix" data-mode="fix"><em>1.1</em> <span data-i="repair"></span></button>
+  </div>
+  <label class="select"><span data-i="load"></span> <select id="saves"></select></label>
+</section>
+<div class="board">
+<section class="map-panel">
+ <div class="map-wrap"><!--MAP--></div>
+ <div class="operations">
+   <div class="turn"><span class="red-dot"></span><strong id="where"></strong><span class="turn-label" id="steps"></span><button id="restart" data-i="reload"></button></div>
+   <div class="commands" id="commands"></div>
+   <div class="history" id="history"></div>
+ </div>
+</section>
+<section class="pass" id="pass">
+ <div class="cardhead"><span class="ticketname">LT / <span data-i="journey"></span></span><span id="num"></span></div>
+ <div class="ticketbody">
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="items"><span id="punch"></span><span id="card"></span></div>
+  <p id="reason"></p>
+ </div>
+ <div class="stub">
+  <strong id="nextlabel"></strong>
+  <p id="hint"></p>
+  <button type="button" id="ride"></button>
+ </div>
+</section>
+</div>
+<section class="findings">
+ <div id="stats"></div>
+ <details id="explain">
+  <summary data-i="explain"></summary>
+  <div class="evidence" id="closure"></div>
+ </details>
+ <details id="proof">
+  <summary data-i="prooftitle"></summary>
+  <div class="evidence" id="citations"></div>
+ </details>
+</section>
+<footer><span>LAST TRANSFER &nbsp; / &nbsp; APACHE-2.0</span><span data-i="note"></span></footer>
+</main>
+<script>
+'use strict';
+const DATA = /*DATA*/;
+ /*ENGINE*/
+ /*INTERFACE*/
+</script>
+</body>
+</html>

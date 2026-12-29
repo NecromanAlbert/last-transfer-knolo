@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Last Transfer · A playable save audit</title>
+<style>:root{--ink:#123442;--paper:#f6f4eb;--cream:#fffdf6;--verm:#c33919;--lake:#0b6557;--rule:#bec6ba;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.4}
+main{max-width:1220px;padding:0 36px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+button,select{font:inherit;font-weight:650;color:inherit;cursor:pointer}
+button,summary,select{touch-action:manipulation}
+button{background:transparent;border:0;border-radius:6px}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #db5b28;outline-offset:3px}
+button:hover{background:#dfe5da}
+header,.tools,.intro,.switch,.controlbar,.select,.turn,.commands,.items,.cardhead,footer{display:flex;align-items:center}
+header{padding:21px 0 18px;border-bottom:2px solid var(--ink);gap:13px}
+.brand{height:43px}
+h1{font-size:clamp(25px,2.55vw,37px);letter-spacing:-1.65px;line-height:1.06;font-weight:850}
+.topnote{font-size:13px;font-weight:600;color:#485f63;padding-left:14px;border-left:1px solid var(--rule);margin-left:2px}
+.tools{margin-left:auto;gap:10px;font-size:13px}
+.tools button{min-height:37px;padding:0 14px;border:1px solid #aab7b0}
+#lang{background:var(--ink);color:white}
+.intro,.controlbar,.cardhead,footer{justify-content:space-between;gap:18px}
+.intro{padding:30px 0 23px;align-items:flex-end}
+.kicker,.ticketname,.cardhead,#nextlabel,.turn-label{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.kicker{color:var(--verm);margin-bottom:7px;font-size:13px;letter-spacing:1.3px}
+h2{letter-spacing:-1.8px;font-size:clamp(29px,3vw,46px);line-height:1.08;font-weight:790;text-wrap:balance}
+.introcopy{font-size:15px;max-width:355px;color:#364f58;line-height:1.45}
+.controlbar{padding:0 0 15px}
+.switch{background:#dedfd5;gap:2px;padding:4px;border-radius:10px}
+.switch button{padding:9px 17px;font-size:14px;min-height:40px}
+.switch em{font:600 12px var(--mono);margin-right:5px}
+.switch [aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 2px 4px #102f3a24}
+.select{gap:12px;font-size:13px;font-weight:700}
+select{border:1px solid #9baaa2;border-radius:7px;background:var(--cream);padding:10px;min-height:44px;max-width:100%;font:600 13px/1.35 var(--mono)}
+.board{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(296px,1fr);gap:20px;align-items:stretch}
+.map-panel,.pass{border:1px solid #9ead9f;border-radius:15px;overflow:hidden;background:var(--cream)}
+.map-panel{display:flex;flex-direction:column}
+.map-wrap{overflow:hidden;flex:1;display:grid;background:#f4ecd1;align-items:center}
+#map{display:block;width:100%;font-family:"Segoe UI",Arial,"Microsoft YaHei",sans-serif;align-self:center}
+#traveller{transition:transform .3s ease}
+.operations{border-top:1px solid #9ead9f;padding:15px 21px 14px}
+.turn{gap:9px;font-size:18px}
+.red-dot{border:3px solid #fbe2cc;outline:1px solid #d3431e;background:#e94921;border-radius:50%;height:14px;width:14px}
+.turn-label{color:#52666a;border-left:1px solid #bac4b9;padding-left:10px}
+#restart{margin-left:auto;text-decoration:underline;font-size:13px;text-underline-offset:3px;min-height:32px}
+.commands{gap:9px;flex-wrap:wrap;margin:11px 0}
+.commands button,.stub button{border:1px solid var(--ink);padding:11px 16px;border-radius:7px;font-size:14px;min-height:44px}
+.commands button:first-child,.stub button{background:var(--ink);color:white}
+.commands button:first-child:hover,.stub button:hover,#lang:hover{background:#285463}
+.history{color:#496165;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font:13px/1.5 var(--mono)}
+.pass{display:flex;flex-direction:column;position:relative;background:#fff3d5;border-color:#caac78}
+.cardhead{background:var(--ink);color:#fff8de;padding:16px 21px}
+#num{letter-spacing:.6px}
+.ticketbody{padding:21px 22px;flex:1}
+#status{color:var(--lake);font-size:clamp(23px,2.1vw,32px);font-weight:800;letter-spacing:-.9px;line-height:1.1}
+.stranded #status{color:var(--verm)}
+.items{gap:6px;flex-wrap:wrap;margin:15px 0}
+.items span{padding:5px 8px;border-radius:4px;background:#f5e4bb;font-size:13px;font-weight:650}
+.items .on{color:#0b5344;background:#d1e4bd}
+.ticketbody p{font-size:15px;line-height:1.5}
+.stub{position:relative;border-top:2px dashed #bdac85;padding:18px 22px 21px}
+.stub:before,.stub:after{content:"";position:absolute;top:-11px;width:19px;height:19px;border-radius:50%;background:var(--paper);border:1px solid #caac78}
+.stub:before{left:-12px}.stub:after{right:-12px}
+#nextlabel{color:#75522a;letter-spacing:1.2px}
+#hint{font-weight:650;font-size:15px;margin:7px 0 16px;line-height:1.4;min-height:42px}
+.stub button{width:100%;font-size:15px}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);padding:21px 0;gap:8px}
+.stat{display:flex;align-items:center;gap:14px;justify-content:center}
+.stat+.stat{border-left:1px solid var(--rule)}
+.stat strong{font-size:29px;letter-spacing:-1.4px;white-space:nowrap}.stat span{font-weight:600;font-size:14px;max-width:158px}
+.stat:first-child strong{color:var(--verm)}
+details{border-top:1px solid #b2bfb5}
+summary{display:flex;justify-content:space-between;align-items:center;list-style:none;font-size:16px;font-weight:700;cursor:pointer;padding:16px 3px;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font:22px/1 var(--mono)}
+[open] summary:after{content:'−'}
+.evidence{padding:3px 3px 23px;line-height:1.58;font-size:15px;overflow-wrap:anywhere;max-width:100%}
+.evidence p{max-width:85ch;margin-bottom:12px}
+.evidence h3{font-size:16px;margin:12px 0 3px}
+.evidence table{width:100%;border-collapse:collapse;margin:15px 0;line-height:1.34;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid #d8d8c9;padding:9px 10px}
+th{background:#e5e6d9}
+code{font:13px/1.55 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.evidence code{display:block}
+footer{border-top:2px solid var(--ink);color:#53646a;padding:20px 0 26px;font-size:12px}
+footer span:first-child{font-family:var(--mono);font-weight:bold;letter-spacing:.8px}
+:lang(zh) h2,:lang(zh) #status{letter-spacing:0}
+@media(max-width:1010px){
+main{padding:0 24px}.intro{align-items:start;flex-direction:column;gap:10px}.introcopy{max-width:unset}.board{grid-template-columns:minmax(0,1fr) 295px;gap:13px}.switch button{padding:8px 12px}
+.map-wrap{flex:1;align-content:center}.operations{padding:12px 14px}.ticketbody,.stub{padding:16px}.select span{display:none}.topnote{display:none}
+}
+@media(max-width:780px){
+main{padding:0 15px}header{padding:14px 0 12px;gap:8px}.brand,.brand svg{width:33px;height:33px}.tools{gap:5px}
+#lang,#evidence{padding:5px 9px;font-size:12px;min-height:34px}.intro{padding:19px 0;gap:9px}.introcopy{font-size:14px}.kicker{margin-bottom:5px;font-size:11px}h2{font-size:29px;letter-spacing:-1px}
+.controlbar{flex-direction:column-reverse;gap:9px;align-items:stretch;padding-bottom:10px}.select{justify-content:space-between}.select select{flex:1;min-width:0;padding:8px;min-height:40px}.select span{display:block}
+.switch button{font-size:13px;flex:auto;padding:6px;min-height:38px}.switch em{font-size:11px;margin-right:1px}
+.board{grid-template-columns:1fr;gap:12px}.board>*{min-width:0}.map-wrap{height:auto}.map-panel,.pass{border-radius:10px}
+.operations{padding:9px 14px 11px}.commands{margin:7px 0}.commands button{font-size:13px;padding:8px 11px;min-height:38px}
+.turn{font-size:16px}.turn-label,#restart{font-size:12px}.history{font-size:12px}.cardhead{padding:11px 16px}
+.ticketbody p{font-size:14px}.ticketbody{padding-bottom:13px}#status{font-size:24px}.items{margin:9px 0}
+.stub{padding:12px 16px 14px}#hint{min-height:unset;font-size:14px;margin:5px 0 10px}.stub button{padding:9px;min-height:40px}
+.stat{flex-direction:column;gap:4px;text-align:center;justify-content:flex-start}.stat span{font-size:12px}.stat strong{font-size:24px}#stats{padding:15px 0}
+footer{flex-direction:column;gap:6px;align-items:flex-start}.evidence table{font-size:12px}td,th{padding:7px 4px}
+}
+@media(max-width:440px){#map{width:104%;margin-left:-2%}#map text[id^="m-"]{font-size:23px}#map #gate-text{font-size:15px}#map #punch-text{font-size:15px}.switch em{display:block}}
+@media(max-width:360px){h1{font-size:21px}.brand,.brand svg{width:27px;height:27px}.tools{gap:4px}#lang,#evidence{padding:5px 6px}.select span{display:none}.turn-label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#traveller{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand" aria-hidden="true"><svg viewBox="0 0 48 48" width="43" height="43"><rect width="48" height="48" rx="12" fill="#e95229"/><path d="M8 33h13l13-18h7M8 15h12m9 18h11" stroke="#fff9dd" fill="none" stroke-width="5"/><circle cx="11" cy="15" r="5" fill="#fff9dd"/><circle cx="37" cy="33" r="5" fill="#fff9dd"/></svg></div>
+  <h1>Last Transfer</h1>
+  <span class="topnote" data-i="subtitle"></span>
+  <div class="tools"><button type="button" id="evidence" data-i="evidence"></button><button type="button" id="lang">中文</button></div>
+</header>
+<section class="intro">
+  <div><p class="kicker" data-i="kicker"></p><h2 data-i="headline"></h2></div>
+  <p class="introcopy" data-i="intro"></p>
+</section>
+<section class="controlbar">
+  <div class="switch" role="group" aria-label="Build">
+    <button id="old" data-mode="old"><em>1.0</em> <span data-i="original"></span></button>
+    <button id="next" data-mode="next"><em>1.1</em> <span data-i="update"></span></button>
+    <button id="fix" data-mode="fix"><em>1.1</em> <span data-i="repair"></span></button>
+  </div>
+  <label class="select"><span data-i="load"></span> <select id="saves"></select></label>
+</section>
+<div class="board">
+<section class="map-panel">
+ <div class="map-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 354" role="img" aria-labelledby="route-title route-desc" id="map">
+<title id="route-title">Last Transfer</title>
+<desc id="route-desc">Arcade to Yard, then Pier and Beacon. The Garden is a side trip from the Yard. The gate is one-way.</desc>
+<defs>
+  <pattern id="waves" width="42" height="22" patternUnits="userSpaceOnUse">
+    <path d="M3 6q5 5 10 0t10 0M25 17q4 4 9 0" fill="none" stroke="#fcf8de" stroke-width="1.6" opacity=".64"/>
+  </pattern>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#3e7456" stroke-width="1" opacity=".16"/></pattern>
+  <pattern id="windows" width="11" height="10" patternUnits="userSpaceOnUse"><path d="M2 1h5v6H2z" fill="#183747"/></pattern>
+  <path id="coast" d="M-4-4H575l-24 37-32 15q-18 10-2 22l38 28 34 4 20 22-37 19-29 3-7 27-26 13-6 43 17 18-25 33-66 24-12 24-3 30H-4Z"/>
+  <g id="tree"><path d="M0 1V-13" stroke="#193948" stroke-width="2"/><path d="M0-32l-9 21h5l-7 10h22L5-11h4Z" fill="#286558"/><path d="M0-32l-9 21h5l-7 10H0Z" fill="#4c8b63"/></g>
+  <g id="gull"><path d="M-12-4Q-5-6 0 1Q5-6 12-4" fill="none" stroke="#15394a" stroke-width="2.3" stroke-linecap="round"/></g>
+  <g id="bush"><ellipse cy="-11" rx="12" ry="12" fill="#468369"/><ellipse cx="6" cy="-6" rx="8" ry="7" fill="#73a679"/><path d="M0-3v8" stroke="#113747" stroke-width="2"/></g>
+  <g id="roundel"><circle r="13" fill="#fbf5e7" stroke="#143542" stroke-width="6"/></g>
+  <g id="label-punch"><rect x="-47" y="-13" width="94" height="26" rx="4" fill="#17394a"/><path d="M-1-14l-6 1 7-7 7 7z" fill="#17394a"/><path d="M-34-6h13v5l-2 2 2 2v3h-13v-3l2-2-2-2z" stroke="#ffdc70" stroke-width="1.8" fill="none"/><text id="punch-text" x="9" y="5" text-anchor="middle" font-size="12.8" letter-spacing="1.2" fill="#fff9dc" font-weight="800">PUNCH</text></g>
+</defs>
+<rect width="760" height="354" fill="#94ced1"/>
+<rect width="760" height="354" fill="url(#waves)"/>
+<path d="M594 1l-14 35-25 23 30 23 29 4 25 40-38 34-43 14-20 51 11 22-36 56-50 13-18 41M756 114q-65-29-106 21t-33 96q9 44 47 47t71-20l29-16" fill="none" stroke="#4ba5ad" opacity=".44" stroke-width="2"/>
+<use href="#coast" transform="translate(4 9)" fill="#4a9da3" stroke="#fff5da" stroke-width="3"/>
+<use href="#coast" fill="#f4ecd1"/>
+<path d="M0 53Q50 7 83 50T178 55Q219 19 271 63Q326 92 362 32L388 0H0Z" fill="#d8e0bc"/>
+<path d="M-3 354v-45q51 14 104 12t123-10q82-24 139 43Z" fill="#d3dfb6"/>
+<path d="M257 108l53-71q11-17 52-19l85 4q53 2 51 30l-12 40q-5 17-18 26l-58 44-84-25z" fill="#c4d8aa"/>
+<path d="M257 108l53-71q11-17 52-19l85 4q53 2 51 30l-12 40q-5 17-18 26l-58 44-84-25z" fill="url(#hatch)"/>
+<g fill="none" stroke="#ddcfaa" stroke-linejoin="round" stroke-width="3.5">
+  <path d="M-5 113H119l43-37h72l57 39h34l70-58h67l22-71M-5 67h115l44 91v155l38 42M70 337V207M47 0v86l30 22M231 78v66l-28 24v84l27 23v81M0 277h37l88-91 21-25h109l46-31M279 354l40-53h81l23-25 9-104 37-23 43-3M369 356v-53l-26-33V128"/>
+</g>
+<g>
+  <use href="#tree" transform="translate(255 95) scale(.8)"/><use href="#tree" x="273" y="98"/>
+  <use href="#tree" transform="translate(287 105) scale(.72)"/><use href="#tree" x="483" y="107"/>
+  <use href="#tree" transform="translate(462 118) scale(.72)"/><use href="#tree" transform="translate(499 115) scale(.6)"/>
+  <use href="#bush" x="36" y="173"/><use href="#bush" x="51" y="169"/>
+  <use href="#tree" x="42" y="332"/><use href="#tree" x="65" y="323"/><use href="#tree" x="82" y="341"/>
+  <use href="#bush" x="259" y="311"/><use href="#bush" x="275" y="307"/>
+  <use href="#tree" x="391" y="309"/><use href="#tree" x="412" y="298"/><use href="#tree" transform="translate(429 291) scale(.65)"/>
+  <use href="#gull" x="662" y="54"/><use href="#gull" transform="translate(693 37) scale(.7)"/>
+  <use href="#gull" transform="translate(637 77) scale(.54)"/>
+</g>
+<!-- The destination island and its signal tower. -->
+<path d="M614 207l12-19 23-12 58-4 24 19 8 31-15 24-46 17-46-10-19-24z" fill="#498c86" stroke="#f6f2da" stroke-width="4"/>
+<path d="M615 202l14-23 26-10 50-2 26 15 8 31-17 23-43 15-46-8-18-24z" fill="#e1d7a8"/>
+<path d="M627 184l18-13 51-11 27 14 5 10-38 11-48 2z" fill="#6c9c6e"/>
+<g transform="translate(677 174)">
+ <path d="M-18 0l8-63h20L18 0z" fill="#fff8d6" stroke="#153644" stroke-width="2.7"/>
+ <path d="M-15-19l3-19 24 9 3 19zM-12-46l2-14h20l1 19z" fill="#da4c32"/>
+ <rect x="-14" y="-79" width="28" height="16" fill="#ffcb54" stroke="#143645" stroke-width="3"/>
+ <path d="M-20-79L0-94l20 15zM-22-64h44v5h-44zM-4 0v-12q4-6 8 0V0z" fill="#153644"/>
+ <path d="M-6-79v16M6-79v16M0-91v-9" stroke="#193949" stroke-width="2"/>
+ <path d="M-17-75l-94-11 4 20 90-5z" fill="#fff7bf" opacity=".8"/>
+</g>
+<g transform="translate(96 178)">
+ <path d="M-47 0V-23l20-17h54l20 17V0Z" fill="#cb6740"/>
+ <path d="M-47-23h94v23h-94z" fill="#e4ae5e"/>
+ <path d="M-39-14h78V0h-78z" fill="url(#windows)"/>
+ <path d="M-21 0V-34l21-21 21 21V0z" fill="#f9d988" stroke="#173948" stroke-width="2"/>
+ <path d="M-13 0v-21a13 13 0 0 1 26 0V0Z" fill="#173948"/>
+ <path d="M-25-31L0-56l25 25M-52 0H52" stroke="#143643" stroke-width="5" fill="none"/>
+ <circle cy="-42" r="3" fill="#173948"/>
+</g>
+<g transform="translate(292 177)">
+ <path d="M-35 0v-29h70V0Z" fill="#ffa95a"/><path d="M-30 0v-21h60V0Z" fill="url(#windows)"/>
+ <path d="M-42-26l11-14h62l11 14ZM-42-6h84v6h-84z" fill="#193b49"/>
+ <path d="M-12-26v-34h24v34Z" fill="#fff4da" stroke="#153846" stroke-width="2.5"/>
+ <path d="M-18-59L0-73l18 14z" fill="#cd4a30"/><circle cy="-44" r="8" fill="#fffdf4" stroke="#193948" stroke-width="2"/>
+ <path d="M0-50v6h5" stroke="#193948" fill="none" stroke-width="2"/>
+</g>
+<g transform="translate(493 181)">
+ <path d="M-32 4h85v10h-85z" fill="#a15c3e"/><path d="M-29 13v10m21-10v10m25-10v10m22-10v10" stroke="#634437" stroke-width="4"/>
+ <path d="M-23 2v-24h50V2z" fill="#fff6cd" stroke="#143643" stroke-width="2"/>
+ <path d="M-31-22l15-14h31l18 14z" fill="#be4932"/><path d="M-14 1v-14h9V1m10-1v-13h13V0" fill="#153644"/>
+ <path d="M-2-36v-24" stroke="#193948" stroke-width="2.6"/><path d="M0-58l19 6-19 6z" fill="#dd4c36"/>
+</g>
+<g transform="translate(580 187)">
+  <path d="M-26-1h52L13 11h-31z" fill="#183846"/><path d="M-14-2v-13h28l5 13Z" fill="#fffdec" stroke="#193643" stroke-width="1.6"/>
+  <path d="M-17-15h34v-4h-34zm6 5h6v4h-6zm9 0h6v4h-6zm9 0h6v4H7z" fill="#d75135"/><path d="M-8-20v-9" stroke="#143543" stroke-width="5"/>
+</g>
+<path d="M96 213h397M292 213h29q10 0 17-10l74-112" fill="none" stroke="#fdfbf0" stroke-width="21" stroke-linejoin="round"/>
+<path id="spur" d="M292 213h29q10 0 17-10l74-112" fill="none" stroke="#33916c" stroke-width="11"/>
+<path id="ground" d="M96 213h397" stroke="#1c4354" stroke-width="11"/>
+<path d="M493 213h184" stroke="#1c4354" stroke-width="7" stroke-dasharray="12 8"/>
+<path d="M185 208l6 5-6 5m11-10 6 5-6 5" fill="none" stroke="#fff6dc" stroke-width="3"/>
+<g transform="translate(194 177)">
+ <path d="M-11 23V6h22v17" fill="#fbf3dc" stroke="#173948" stroke-width="3"/>
+ <path d="M-12 9H7V4" stroke="#d34c33" stroke-width="4"/><text id="gate-text" y="-4" fill="#193948" font-size="12" text-anchor="middle" font-weight="800" letter-spacing=".8">ONE WAY</text>
+</g>
+<g transform="translate(415 61)">
+ <use href="#tree" x="-21" y="3"/><use href="#bush" x="6" y="2"/><use href="#tree" transform="translate(24 3) scale(.78)"/>
+</g>
+<use href="#roundel" x="96" y="213"/><use href="#roundel" x="292" y="213"/><use href="#roundel" x="412" y="91"/><use href="#roundel" x="493" y="213"/><use href="#roundel" x="677" y="213"/>
+<g font-size="19" font-weight="800" letter-spacing="-.45" fill="#143543" text-anchor="middle" stroke="#f7f0d8" stroke-width="4" stroke-linejoin="round" paint-order="stroke" >
+ <text id="m-arcade" x="96" y="256">Arcade</text><text id="m-yard" x="292" y="256">Yard</text>
+ <text id="m-garden" x="411" y="133">Garden</text><text id="m-pier" x="493" y="256">Pier</text>
+ <text id="m-beacon" x="677" y="249">Beacon</text>
+</g>
+<use href="#label-punch" id="validator" x="96" y="292"/>
+<g id="traveller" style="transform:translate(292px,213px)">
+ <circle r="23" stroke="#ef542c" stroke-width="3.5" fill="none"/>
+ <circle r="16.5" fill="#e94824" stroke="#fff9dc" stroke-width="4"/>
+ <circle r="5.5" fill="#fff9dc"/>
+</g>
+<g transform="translate(33 32)" fill="#173948"><path d="M-7 17L0-4l7 21-7-5Z"/><text y="-8" text-anchor="middle" font-size="11" font-weight="900">N</text></g>
+<path fill="none" stroke="#faf6e0" stroke-width="3" opacity=".75" d="M555 271q17 6 29-1m32 36q21 6 35-1m-99 20q12 5 36-1m104-46q16 7 29 0"/>
+<g transform="translate(712 313)" fill="#183948"><path d="M-12 0h24l-6 6H-6zM-1-2v-25l-11 25zM1-2v-21l9 21Z"/></g>
+</svg>
+</div>
+ <div class="operations">
+   <div class="turn"><span class="red-dot"></span><strong id="where"></strong><span class="turn-label" id="steps"></span><button id="restart" data-i="reload"></button></div>
+   <div class="commands" id="commands"></div>
+   <div class="history" id="history"></div>
+ </div>
+</section>
+<section class="pass" id="pass">
+ <div class="cardhead"><span class="ticketname">LT / <span data-i="journey"></span></span><span id="num"></span></div>
+ <div class="ticketbody">
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="items"><span id="punch"></span><span id="card"></span></div>
+  <p id="reason"></p>
+ </div>
+ <div class="stub">
+  <strong id="nextlabel"></strong>
+  <p id="hint"></p>
+  <button type="button" id="ride"></button>
+ </div>
+</section>
+</div>
+<section class="findings">
+ <div id="stats"></div>
+ <details id="explain">
+  <summary data-i="explain"></summary>
+  <div class="evidence" id="closure"></div>
+ </details>
+ <details id="proof">
+  <summary data-i="prooftitle"></summary>
+  <div class="evidence" id="citations"></div>
+ </details>
+</section>
+<footer><span>LAST TRANSFER &nbsp; / &nbsp; APACHE-2.0</span><span data-i="note"></span></footer>
+</main>
+<script>
+'use strict';
+const DATA = {"old":{"version":"1.0","rooms":["arcade","yard","garden","pier","beacon"],"flags":["punched","postcard"],"start":{"at":"arcade","has":[]},"goal":"beacon","actions":[{"id":"gate","from":"arcade","to":"yard"},{"id":"visit","from":"yard","to":"garden"},{"id":"collect","from":"garden","to":"garden","block":["postcard"],"add":["postcard"]},{"id":"leave","from":"garden","to":"yard"},{"id":"walk","from":"yard","to":"pier"},{"id":"back","from":"pier","to":"yard"},{"id":"punch","from":"pier","to":"pier","block":["punched"],"add":["punched"]},{"id":"sail","from":"pier","to":"beacon","need":["punched"]}]},"next":{"version":"1.1","rooms":["arcade","yard","garden","pier","beacon"],"flags":["punched","postcard"],"start":{"at":"arcade","has":[]},"goal":"beacon","actions":[{"id":"gate","from":"arcade","to":"yard","need":["punched"]},{"id":"visit","from":"yard","to":"garden"},{"id":"collect","from":"garden","to":"garden","block":["postcard"],"add":["postcard"]},{"id":"leave","from":"garden","to":"yard"},{"id":"walk","from":"yard","to":"pier"},{"id":"back","from":"pier","to":"yard"},{"id":"punch","from":"arcade","to":"arcade","block":["punched"],"add":["punched"]},{"id":"sail","from":"pier","to":"beacon","need":["punched"]}]},"contract":{"mutable":["punched"]},"pins":{"old":{"sha256":"ae0e133d746a424a3ec9b073a6be2121c7b21cdf7f584c1c33d93e3820a38425","stateRoot":"sha256-695aa59ad5107036a451dac14345ec01c3cc6168648940ac7b1a4e47036a9e87"},"new":{"sha256":"8445c11749a59d83aa2570e69d01d998e41633cb72575dc42fef935a6a97ac26","stateRoot":"sha256-1509a702615f955dcc8b74e5f53b853cec70fabf74211c134ee2b35a635c7915"}},"refs":{"old":{"route":{"slice":{"objectId":"sha256-e8d869a9d030c6281da1ee61beaa06679dc9f1b8717cf461fa64f7fe068770ff","start":0,"end":1400},"query":"turnstile punch ferry","receiptId":"qr_25b7a0e75c9d4ceabe8dfcc1","bundleSha256":"sha256-8cb774f2a11f0e27111dfec6ff0108f1422e05c451a5f7d1aeb1a556c6978915"},"policy":{"slice":{"objectId":"sha256-446cee52e760176508565e1683e8e7950ed625844ecc4f8e286e24f897606bbf","start":0,"end":1447},"query":"checkpoint migration contract","receiptId":"qr_b19dcfe2128340e0a4e06651","bundleSha256":"sha256-1083d7192690bfd6faef730908565f8d5890809534e06a8bf74b59e7b701ca70"}},"new":{"route":{"slice":{"objectId":"sha256-c3fb90970fa39ea63a062f954e0a7f51084ac1ef2d1f14453ab90a3f30ba8583","start":0,"end":1437},"query":"turnstile punch ferry","receiptId":"qr_68e2c94616994d4c9897e506","bundleSha256":"sha256-1126f540c56757bd216d676103b0c2e23329f6a28d837e0d612b141d531a16fc"},"policy":{"slice":{"objectId":"sha256-446cee52e760176508565e1683e8e7950ed625844ecc4f8e286e24f897606bbf","start":0,"end":1447},"query":"checkpoint migration contract","receiptId":"qr_760987a4bbfa42e8b7eff598","bundleSha256":"sha256-f943776d1db96106aaa009bbb1960f84fa01edb9fd572f243b01d6bb91e284ab"}}},"summary":{"oldStates":15,"oldDeadEnds":0,"freshStates":10,"freshDeadEnds":0,"stranded":6,"uniqueRepairs":6},"cases":[{"state":{"at":"arcade","has":[]},"prefix":[],"oldFinish":["gate","walk","punch","sail"],"newFinish":["punch","gate","walk","sail"],"status":"ok"},{"state":{"at":"yard","has":[]},"prefix":["gate"],"oldFinish":["walk","punch","sail"],"newFinish":null,"status":"stranded","trap":[{"at":"yard","has":[]},{"at":"garden","has":[]},{"at":"pier","has":[]},{"at":"garden","has":["postcard"]},{"at":"yard","has":["postcard"]},{"at":"pier","has":["postcard"]}],"repair":{"status":"proposed","state":{"at":"yard","has":["punched"]},"changed":["punched"],"natural":["punch","gate"],"finish":["walk","sail"]}},{"state":{"at":"garden","has":[]},"prefix":["gate","visit"],"oldFinish":["leave","walk","punch","sail"],"newFinish":null,"status":"stranded","trap":[{"at":"garden","has":[]},{"at":"garden","has":["postcard"]},{"at":"yard","has":[]},{"at":"yard","has":["postcard"]},{"at":"pier","has":[]},{"at":"pier","has":["postcard"]}],"repair":{"status":"proposed","state":{"at":"garden","has":["punched"]},"changed":["punched"],"natural":["punch","gate","visit"],"finish":["leave","walk","sail"]}},{"state":{"at":"pier","has":[]},"prefix":["gate","walk"],"oldFinish":["punch","sail"],"newFinish":null,"status":"stranded","trap":[{"at":"pier","has":[]},{"at":"yard","has":[]},{"at":"garden","has":[]},{"at":"garden","has":["postcard"]},{"at":"yard","has":["postcard"]},{"at":"pier","has":["postcard"]}],"repair":{"status":"proposed","state":{"at":"pier","has":["punched"]},"changed":["punched"],"natural":["punch","gate","walk"],"finish":["sail"]}},{"state":{"at":"garden","has":["postcard"]},"prefix":["gate","visit","collect"],"oldFinish":["leave","walk","punch","sail"],"newFinish":null,"status":"stranded","trap":[{"at":"garden","has":["postcard"]},{"at":"yard","has":["postcard"]},{"at":"pier","has":["postcard"]}],"repair":{"status":"proposed","state":{"at":"garden","has":["postcard","punched"]},"changed":["punched"],"natural":["punch","gate","visit","collect"],"finish":["leave","walk","sail"]}},{"state":{"at":"pier","has":["punched"]},"prefix":["gate","walk","punch"],"oldFinish":["sail"],"newFinish":["sail"],"status":"ok"},{"state":{"at":"yard","has":["postcard"]},"prefix":["gate","visit","collect","leave"],"oldFinish":["walk","punch","sail"],"newFinish":null,"status":"stranded","trap":[{"at":"yard","has":["postcard"]},{"at":"garden","has":["postcard"]},{"at":"pier","has":["postcard"]}],"repair":{"status":"proposed","state":{"at":"yard","has":["postcard","punched"]},"changed":["punched"],"natural":["punch","gate","visit","collect","leave"],"finish":["walk","sail"]}},{"state":{"at":"yard","has":["punched"]},"prefix":["gate","walk","punch","back"],"oldFinish":["walk","sail"],"newFinish":["walk","sail"],"status":"ok"},{"state":{"at":"beacon","has":["punched"]},"prefix":["gate","walk","punch","sail"],"oldFinish":[],"newFinish":[],"status":"ok"},{"state":{"at":"pier","has":["postcard"]},"prefix":["gate","visit","collect","leave","walk"],"oldFinish":["punch","sail"],"newFinish":null,"status":"stranded","trap":[{"at":"pier","has":["postcard"]},{"at":"yard","has":["postcard"]},{"at":"garden","has":["postcard"]}],"repair":{"status":"proposed","state":{"at":"pier","has":["postcard","punched"]},"changed":["punched"],"natural":["punch","gate","visit","collect","leave","walk"],"finish":["sail"]}},{"state":{"at":"garden","has":["punched"]},"prefix":["gate","walk","punch","back","visit"],"oldFinish":["leave","walk","sail"],"newFinish":["leave","walk","sail"],"status":"ok"},{"state":{"at":"pier","has":["postcard","punched"]},"prefix":["gate","visit","collect","leave","walk","punch"],"oldFinish":["sail"],"newFinish":["sail"],"status":"ok"},{"state":{"at":"garden","has":["postcard","punched"]},"prefix":["gate","walk","punch","back","visit","collect"],"oldFinish":["leave","walk","sail"],"newFinish":["leave","walk","sail"],"status":"ok"},{"state":{"at":"yard","has":["postcard","punched"]},"prefix":["gate","visit","collect","leave","walk","punch","back"],"oldFinish":["walk","sail"],"newFinish":["walk","sail"],"status":"ok"},{"state":{"at":"beacon","has":["postcard","punched"]},"prefix":["gate","visit","collect","leave","walk","punch","sail"],"oldFinish":[],"newFinish":[],"status":"ok"}]};
+ /** A small, deterministic, single-player transition system. No Knolo dependency. */
+const ensure = (condition, message) => { if (!condition) throw new Error(message); };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const sorted = list => [...list].sort();
+const difference = (a,b) => a.filter(x => !b.includes(x));
+const toggles = (a,b) => sorted([...difference(a,b), ...difference(b,a)]);
+const key = state => state.at + '|' + sorted(state.has).join('+');
+
+function fields(obj, names, where) {
+  ensure(obj !== null && typeof obj === 'object' && !Array.isArray(obj), 'Expected object in ' + where);
+  for (const k of Object.keys(obj)) ensure(names.includes(k), 'Unknown field ' + k + ' in ' + where);
+}
+
+function names(items, allowed, where) {
+  ensure(Array.isArray(items) && new Set(items).size === items.length, 'Expected a unique list in ' + where);
+  for (const x of items) {
+    ensure(typeof x === 'string' && /^[a-z][a-z0-9_-]{0,47}$/.test(x), 'Invalid ID in ' + where);
+    if (allowed) ensure(allowed.includes(x), 'Unknown ID ' + x + ' in ' + where);
+  }
+}
+
+function validate(model) {
+  fields(model,['version','rooms','flags','start','goal','actions'],'rulebook');
+  ensure(typeof model.version === 'string' && model.version.length > 0, 'Missing version');
+  names(model.rooms, null, 'rooms');
+  names(model.flags, null, 'flags');
+  ensure(model.rooms.length * 2 ** model.flags.length <= 4096, 'State space exceeds 4096');
+  fields(model.start,['at','has'],'start');
+  names(model.start.has, model.flags, 'start.has');
+  ensure(model.rooms.includes(model.start.at) && model.rooms.includes(model.goal), 'Unknown endpoint');
+  ensure(Array.isArray(model.actions) && model.actions.length <= 128, 'Expected up to 128 actions');
+  names(model.actions.map(x => x.id), null, 'actions');
+  for (const a of model.actions) {
+    fields(a,['id','from','to','need','block','add','drop'], a.id);
+    ensure(model.rooms.includes(a.from) && model.rooms.includes(a.to), 'Unknown room in ' + a.id);
+    ensure(a.from !== model.goal, 'Goal must be terminal');
+    for (const field of ['need','block','add','drop']) {
+      if (field in a) names(a[field],model.flags,a.id + '.' + field);
+    }
+    ensure(!(a.need || []).some(x => a.block?.includes(x)), 'Contradictory guard in ' + a.id);
+    ensure(!(a.add || []).some(x => a.drop?.includes(x)), 'Contradictory effect in ' + a.id);
+  }
+  return model;
+}
+
+function moves(model, state) {
+  return model.actions
+    .filter(a => a.from === state.at && (a.need || []).every(f => state.has.includes(f))
+      && !(a.block || []).some(f => state.has.includes(f)))
+    .map(a => ({
+      id: a.id,
+      next: {at:a.to, has:sorted(new Set([...difference(state.has,a.drop || []), ...(a.add || [])]))}
+    }));
+}
+
+function walk(model, start, ids) {
+  return ids.reduce((state,id) => {
+    const action = moves(model, state).find(m => m.id === id);
+    ensure(action, 'Unavailable action ' + id + ' at ' + key(state));
+    return action.next;
+  }, start);
+}
+
+// Forward BFS records a shortest way in. Reverse BFS from every terminal state
+// records a shortest way out. A cycle with an exit is never called a trap.
+function graph(model, seeds) {
+  const states = new Map(), parents = new Map(), incoming = new Map(), exits = new Map();
+  function enqueue(s, via) {
+    const k = key(s);
+    if (!states.has(k)) {
+      states.set(k, s);
+      parents.set(k, via);
+      incoming.set(k, []);
+    }
+    return k;
+  }
+  for (const seed of seeds) enqueue(seed, null);
+  const queue = [];
+  // Map visits newly inserted states in insertion order.
+  for (const [k,s] of states) {
+    if (s.at === model.goal) { exits.set(k, null); queue.push(k); }
+    for (const {id,next} of moves(model,s)) {
+      incoming.get(enqueue(next, {k,id})).push({k,id});
+    }
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const k = queue[i];
+    for (const prev of incoming.get(k)) {
+      if (exits.has(prev.k)) continue;
+      exits.set(prev.k, {k, id:prev.id});
+      queue.push(prev.k);
+    }
+  }
+  function path(k, links) {
+    if (!links.has(k)) return null;
+    const result = [];
+    for (let edge = links.get(k); edge; edge = links.get(edge.k)) result.push(edge.id);
+    return result;
+  }
+  return {states, exits, prefix:k => path(k,parents).reverse(), finish:k => path(k,exits)};
+}
+
+// A trap certificate is independently checkable by inspecting one step per
+// member. No shortest-path solver or search timeout is involved.
+function checkTrap(model, checkpoint, members) {
+  const keys = new Set(members.map(key));
+  ensure(keys.has(key(checkpoint)), 'Missing checkpoint');
+  ensure(keys.size === members.length, 'Repeated trap state');
+  for (const s of members) {
+    names(s.has,model.flags,'trap');
+    ensure(model.rooms.includes(s.at) && s.at !== model.goal, 'Invalid or winning trap member');
+    for (const m of moves(model,s)) ensure(keys.has(key(m.next)), 'Trap has an open edge: ' + m.id);
+  }
+  return true;
+}
+
+function propose(state, fresh, mutable) {
+  let best = Infinity;
+  const candidates = [];
+  for (const [k,s] of fresh.states) {
+    if (s.at !== state.at || !fresh.exits.has(k)) continue;
+    const changed = toggles(state.has,s.has);
+    if (changed.length > best || changed.some(f => !mutable.includes(f))) continue;
+    if (changed.length < best) { candidates.length = 0; best = changed.length; }
+    candidates.push({state:s, changed, natural:fresh.prefix(k), finish:fresh.finish(k)});
+  }
+  if (!candidates.length) return {status:'none'};
+  if (candidates.length > 1) return {status:'tie', count:candidates.length};
+  return {status:'proposed', ...candidates[0]};
+}
+
+function compare(old, next, contract) {
+  validate(old); validate(next);
+  fields(contract,['mutable'],'contract');
+  names(contract.mutable,old.flags,'contract.mutable');
+  for (const field of ['rooms','flags']) {
+    ensure(same(sorted(old[field]),sorted(next[field])), 'Incompatible ' + field);
+  }
+  ensure(old.goal === next.goal, 'Changed goal');
+  const before = graph(old,[old.start]);
+  const fresh = graph(next,[next.start]);
+  // Old saves can be legal checkpoint values but unreachable on a fresh run.
+  const loaded = graph(next, [...before.states.values()]);
+  const cases = [];
+  for (const [k,s] of before.states) {
+    const oldFinish = before.finish(k), newFinish = loaded.finish(k);
+    const row = {state:s, prefix:before.prefix(k), oldFinish, newFinish,
+      status:oldFinish === null ? 'preexisting' : newFinish === null ? 'stranded' : 'ok'};
+    if (row.status === 'stranded') {
+      row.trap = [...graph(next,[s]).states.values()];
+      checkTrap(next,s,row.trap);
+      row.repair = propose(s,fresh,contract.mutable);
+    }
+    cases.push(row);
+  }
+  const failures = cases.filter(x => x.status === 'stranded');
+  const summary = {
+    oldStates:before.states.size, oldDeadEnds:before.states.size - before.exits.size,
+    freshStates:fresh.states.size, freshDeadEnds:fresh.states.size - fresh.exits.size,
+    stranded:failures.length, uniqueRepairs:failures.filter(x => x.repair.status === 'proposed').length
+  };
+  return {summary,cases};
+}
+
+ const $ = id => document.getElementById(id);
+const labels = {
+  subtitle:['A playable save audit','可玩的存档兼容性测试'],
+  evidence:['Receipts','查看凭据'],
+  kicker:['Save compatibility   /   01','游戏测试   /   存档迁移'],
+  headline:['Can you still catch the ferry?','你还能赶上渡轮吗？'],
+  intro:['A ticket punch moved to the other side of a one-way gate. Try the same save before the update, after it and with a fix.',
+         '打票机移到了单向闸机的另一边。把同一存档载入三种模式，试试能否到达灯塔。'],
+  load:['Old save','旧版存档'], original:['Original','旧版'], update:['Update','新版'], repair:['With fix','修复后'],
+  journey:['Passenger ticket','乘船凭证'],reload:['Reload save','重载存档'],
+  explain:['How do we know every exit is blocked?','怎样证明没有出口？'],
+  prooftitle:['Inspect both rulebooks and their Knolo receipts','查看两版规则与 Knolo 查询凭据'],
+  note:['Offline demonstration · Fictional game · Counts refer to states, not players.','离线演示 · 虚构游戏 · 数字统计的是状态数量，不代表玩家占比。'],
+  arcade:['Arcade','拱廊'],yard:['Yard','车站'],garden:['Garden','花园'],pier:['Pier','码头'],beacon:['Beacon','灯塔'],
+  gate:['Pass the gate','通过闸机'],visit:['Visit Garden','去花园'],collect:['Take postcard','拿明信片'],leave:['Return to Yard','回车站'],walk:['Walk to Pier','去码头'],back:['Return to Yard','回车站'],punch:['Punch ticket','打票'],sail:['Board ferry','上渡轮'],
+  point:['PUNCH','打票机'],oneway:['ONE WAY','单向'],
+  stranded:['Stranded','无法通关'],ready:['Route available','可以通关'],arrived:['Made it home','已抵达灯塔'],
+  punched:['Punched','已打票'],blank:['Blank ticket','未打票'],card:['Postcard','有明信片'],noCard:['No postcard','无明信片'],
+  route:['Shortest route','最短通关路线'],trapped:['Reachable from here','从当前位置可达'],
+  originalSave:['Loaded','已载入'],steps:['moves','步'],oneStep:['move','步'],
+  fail:['The punch is at the Arcade. The gate only goes out. You can visit the Garden or Pier, but the ferry still needs a punched ticket.',
+        '打票机在拱廊，闸机却不能回头。你能去花园和码头，但渡轮只认打过孔的票。'],
+  rescue:['One flag changed on load. The game honors a legal crossing made before the update. Your room and postcard stay as saved.',
+          '载入时只改一个标记，承认更新前合法通过的闸机。位置和明信片与存档保持一致。'],
+  fine:['The loaded save already has a route home. No repair was applied.','载入的存档本来就能到达灯塔，没有执行修复。'],
+  fresh:['Punch the ticket before crossing. A new game can always reach the ferry.','在过闸前先打票。从新版开局一定可以坐船。'],
+  oldwhy:['In the original service you can punch the ticket at the Pier, even after the gate closes behind you.','旧版允许乘客先过闸，抵达码头后再打票。'],
+  done:['The ferry reached the Beacon. Load a different checkpoint or switch builds to replay the same save.','渡轮已到达灯塔。换个存档，或切到其他版本，重玩相同进度。'],
+  finish:['Take the next step →','沿最短路线走一步 →'],switch:['Repair this position →','修复当前位置 →'],reset:['Back to this save','回到此存档'],
+  onboard:['Your ticket is valid. The Pier is the only place you can board the ferry.','船票已打孔。只有在码头才能搭上渡轮。'],
+  oldLoss:['old saves stranded','旧档无法通关'],freshLoss:['new-game dead ends','新开局死路'],fixed:['unique repairs','有唯一修复方案'],
+  path:['Old prefix','旧版存入前操作'],exit:['Old ending','旧版通关操作'],traptitle:['The first stranded save','首个受困存档'],
+  room:['Position','位置'],flags:['Saved items','存档物品'],edges:['Every possible next state','所有下一步可达状态'],
+  certificate:['Start a new game in 1.0 and cross the gate. You are in Yard with a blank ticket. Every 1.1 move from any row below leads to another row in this set. None is the Beacon. Even an infinitely long walk cannot reach the ferry’s destination.',
+    '在 1.0 开局后过闸，你拿着未打孔的票站在车站。进入 1.1 后，从下表任何一行出发的所有操作，结果仍然落在表内。表中没有灯塔，走再久也到不了。'],
+  limits:['These are all distinct saves reachable under the old rules, including the start and the two ways to finish. The repair search can only change the free punch. It must preserve the room and collectible, and the result must be reachable in a fresh game. Ambiguous repairs require review.',
+  '旧版所有可达存档都计入，包含开局和两种终点。修复只能改免费打票标记，要保留地点和收藏品，修复后的状态也必须能从新版开局抵达。有多种等价修法时程序会停下等待审核。'],
+  scope:['This viewer reads a saved report. It runs the game rules locally. The four receipt checks cover what Knolo retrieved. The game solver determines whether any path wins. Run npm run replay to reproduce both steps.',
+    '此页面读取随附报告，在浏览器内执行游戏规则。四份凭据记录了 Knolo 取回的内容。通关结论由状态搜索程序计算。运行 npm run replay 可以重现两步。'],
+  qa:['For each release the same two queries retrieve the route and the allowed repair. The route object changes. The policy object stays the same. The receipt omits the caller and retains the public query text.',
+    '对两版提出相同的两个问题，分别取回路线和允许的修复范围。路线内容已改变，修复规则保持一致。凭据移除了查询者信息，保留了公开的查询词。'],
+  export:['Show raw rulebook','展开原始规则'],play:['Load the first trapped save','重玩首个受困存档'],start:['At start','开局'],
+  graphdesc:['The gate goes from Arcade to Yard only. Garden and Pier connect to Yard. The ferry goes to Beacon.','拱廊只能单向过闸到车站。车站连着花园和码头。渡轮从码头到灯塔。']
+};
+const coords = {arcade:[96,213],yard:[292,213],garden:[412,91],pier:[493,213],beacon:[677,213]};
+const first = DATA.cases.findIndex(c => c.status === 'stranded');
+let lang = location.hash === '#zh' ? 1 : 0;
+let active = first, mode = 'next', historyIds = [];
+const t = id => labels[id][lang];
+const fmt = num => String(num).padStart(2,'0');
+const title = s => t(s.at) + ' · ' + t(s.has.includes('punched') ? 'punched' : 'blank') + (s.has.includes('postcard') ? ' + ' + t('card') : '');
+const line = actions => actions.length ? actions.map(t).join(' → ') : t('start');
+function load(i,build) {
+  active = i; mode = build; historyIds = [];
+  $('saves').value = i;
+  draw();
+}
+function step(id) {
+  historyIds.push(id); draw();
+}
+function element(tag, text, parent) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function draw() {
+  const c = DATA.cases[active];
+  const model = mode === 'old' ? DATA.old : DATA.next;
+  const useFix = mode === 'fix' && c.repair?.status === 'proposed';
+  const source = useFix ? c.repair.state : c.state;
+  const now = walk(model,source,historyIds);
+  const g = graph(model,[now]);
+  const path = g.finish(key(now));
+  const lost = path === null, won = now.at === model.goal;
+  const [x,y] = coords[now.at];
+  $('traveller').style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  $('validator').setAttribute('x',coords[model.actions.find(a=>a.id==='punch').from][0]);
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  $('where').textContent = t(now.at);
+  $('steps').textContent = historyIds.length + ' ' + t(historyIds.length === 1 ? 'oneStep' : 'steps');
+  $('commands').replaceChildren();
+  for (const m of moves(model,now)) {
+    const b = element('button',t(m.id),$('commands'));
+    b.dataset.move = m.id;
+    b.onclick = () => step(m.id);
+  }
+  if (won) element('button',t('reset'),$('commands')).onclick = () => load(active,mode);
+  $('history').textContent = t('originalSave') + ' · ' + t(source.at) + (historyIds.length ? ' → ' + (historyIds.length > 4 ? '… → ' : '') + line(historyIds.slice(-4)) : '');
+  $('pass').classList.toggle('stranded',lost);
+  $('num').textContent = '№ ' + fmt(active + 1) + ' / ' + DATA.cases.length;
+  $('status').textContent = t(won ? 'arrived' : lost ? 'stranded' : 'ready');
+  for (const [flag,id,on,off] of [['punched','punch','punched','blank'],['postcard','card','card','noCard']]) {
+    const enabled = now.has.includes(flag);
+    $(id).textContent = (enabled ? '✓ ' : '○ ') + t(enabled ? on : off);
+    $(id).classList.toggle('on',enabled);
+  }
+  $('reason').textContent = t(won ? 'done' : lost ? 'fail' : useFix ? 'rescue' : mode === 'old' ? 'oldwhy' : mode === 'fix' ? 'fine' : now.has.includes('punched') ? 'onboard' : 'fresh');
+  $('nextlabel').textContent = t(won ? 'journey' : lost ? 'trapped' : 'route');
+  if (lost) {
+    const rooms = [...new Set([...g.states.values()].map(s=>t(s.at)))];
+    $('hint').textContent = rooms.join('  ·  ') + (lang ? '，共 ' + g.states.size + ' 个状态' : '  /  ' + g.states.size + ' states');
+  } else $('hint').textContent = won ? t('beacon') + '  ✓' : line(path);
+  $('ride').textContent = t(won ? 'reset' : lost ? 'switch' : 'finish');
+  $('ride').onclick = () => {
+    if (won) return load(active,mode);
+    if (!lost) return step(path[0]);
+    // A player may have picked up a postcard while exploring the trap.
+    // Match the live checkpoint instead of silently reverting that progress.
+    const here = DATA.cases.findIndex(z => key(z.state) === key(now));
+    if (here >= 0 && DATA.cases[here].repair?.status === 'proposed') load(here,'fix');
+  };
+}
+
+function evidence() {
+  const c = DATA.cases[first], summary = DATA.summary;
+  $('stats').replaceChildren();
+  for (const [a,b,label] of [[summary.stranded,summary.oldStates,'oldLoss'],[summary.freshDeadEnds,summary.freshStates,'freshLoss'],[summary.uniqueRepairs,summary.stranded,'fixed']]) {
+    const stat = element('div','',$('stats'));
+    stat.className = 'stat';
+    element('strong',a + ' / ' + b,stat);
+    element('span',t(label),stat);
+  }
+  const pane = $('closure');
+  pane.replaceChildren();
+  element('h3',t('traptitle'),pane);
+  element('p',t('path') + ' · ' + line(c.prefix) + '    /    ' + t('exit') + ' · ' + line(c.oldFinish),pane);
+  element('p',t('certificate'),pane);
+  const tab = element('table','',pane);
+  const header = tab.createTHead().insertRow();
+  for (const col of ['#',t('room'),t('flags'),t('edges')]) element('th',col,header);
+  const rows = tab.createTBody();
+  for (const [idx,s] of c.trap.entries()) {
+    const row = rows.insertRow();
+    const edges = moves(DATA.next,s).map(m=> t(m.id) + ' → ' + (1+c.trap.findIndex(z=>key(z)===key(m.next))));
+    for (const v of [idx+1,t(s.at),s.has.length ? s.has.map(f=>t(f==='postcard'?'card':'punched')).join(', ') : '—',edges.join('  /  ')]) element('td',v,row);
+  }
+  element('p',t('limits'),pane);
+  element('button',t('play') + ' ↑',pane).onclick = () => {load(first,'next'); $('next').focus(); $('next').scrollIntoView({block:'center'});};
+  const checks = $('citations');
+  checks.replaceChildren();
+  element('p',t('scope'),checks);
+  element('p',t('qa'),checks);
+  for (const id of ['old','new']) {
+    const m = id === 'old' ? DATA.old : DATA.next;
+    const pin = DATA.pins[id];
+    element('h3',m.version + '  /  proof/' + id + '/manual.v5',checks);
+    element('code','sha256     ' + pin.sha256 + '\nstateRoot  ' + pin.stateRoot,checks);
+    for (const ref of Object.values(DATA.refs[id])) {
+      element('code','✓ ' + ref.query + '   ·   ' + ref.receiptId + '   ·   ' + ref.slice.end + ' B',checks);
+      element('code','    object  ' + ref.slice.objectId + '\n    bundle  ' + ref.bundleSha256,checks);
+    }
+    const d = element('details','',checks);
+    element('summary',t('export') + '  ' + m.version,d);
+    element('code',JSON.stringify({route:m,contract:DATA.contract},null,2),d);
+  }
+}
+
+function localize() {
+  document.documentElement.lang = lang ? 'zh' : 'en';
+  $('lang').textContent = lang ? 'EN' : '中文';
+  document.querySelectorAll('[data-i]').forEach(x=> x.textContent=t(x.dataset.i));
+  for (const id of Object.keys(coords)) $('m-'+id).textContent=t(id);
+  $('gate-text').textContent = t('oneway');
+  $('punch-text').textContent = t('point');
+  $('route-desc').textContent = t('graphdesc');
+  $('saves').replaceChildren(...DATA.cases.map((c,i) => new Option(fmt(i+1) + '  ' + title(c.state),i)));
+  $('saves').value = active;
+  draw();
+  evidence();
+}
+for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => load(active,b.dataset.mode);
+$('saves').onchange = e => load(Number(e.target.value), mode);
+$('restart').onclick = () => load(active,mode);
+$('lang').onclick = () => {lang = 1-lang; localize();};
+$('evidence').onclick = () => { $('proof').open = true; $('proof').scrollIntoView({block:'start'}); $('proof').querySelector('summary').focus(); };
+localize();
+
+</script>
+</body>
+</html>
